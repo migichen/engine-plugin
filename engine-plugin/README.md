@@ -80,6 +80,30 @@ Code takes over
 
 ---
 
+## Features
+
+**Ambiguity batching.** Before generating anything, the engine collects every unclear goal, missing tool, circular dependency, and underspecified trigger into a single list — then asks you to resolve them all in one reply. It never generates partial artifacts while ambiguity remains.
+
+**MCP and tool availability check.** During decomposition the engine reads `.mcp.json` and `settings.json` to verify that every required MCP server or tool is actually configured. If a goal needs GitHub MCP and it isn't wired up, the engine flags it as ambiguous before writing any files.
+
+**Circular dependency detection.** When goals depend on each other, the engine checks for cycles across the full plan and reports them before generating artifacts.
+
+**Per-artifact migration threshold.** Each entry in `.engine/registry.json` carries its own `threshold` value. Set it high for rarely-used utilities, low for hot paths, or `9999` to permanently silence migration prompts for a specific skill.
+
+**"Later" memory.** If you decline a migration with "later", the engine sets `status: "proposed"` in the registry. The skill stays active and will be flagged again automatically the next time its usage count increments past the threshold — you won't be asked on every single call.
+
+**Splitting enforcement.** The engine refuses to create a skill that handles more than one unrelated action. If a design goal covers two distinct triggers or outputs, the engine splits it into two skills automatically and confirms the names with you.
+
+**Sub-agent delegation for large skills.** Skills with more than 5 logical steps are not allowed to grow unchecked. The engine extracts steps 4+ into a helper skill and wires the parent to call it, keeping each skill focused and readable.
+
+**Migration brief.** Before a coding agent is launched, the engine writes a structured brief at `.engine/migration-<slug>.md` covering the goal, all steps, expected input/output, MCP dependencies, and a verification checklist. The coding agent works from this brief, not from the conversation.
+
+**Skill archive.** Retired skills are never deleted. When `/engine:verify` finalizes a migration, the original `SKILL.md` is moved to `.engine/archive/<slug>.SKILL.md`. You can inspect, restore, or diff against it at any time.
+
+**Named fix patterns.** `/engine <fix>` recognizes eight distinct fix types beyond simple corrections: trigger narrowing, skill split, skill merge, schedule change, hook scope restriction, skill delete (with confirmation), and add-new-skill mid-session. Each pattern has specific rules around what to preserve (usage counts, frontmatter) and what to reset.
+
+---
+
 ## Design principles
 
 **Skills are small.** Each skill serves exactly one goal. If a skill answers more than one question, the engine splits it.
