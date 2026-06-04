@@ -103,7 +103,11 @@ Code takes over — skill stays live for revert
 
 **Skill preserved alongside code.** When `/engine:verify` finalizes a migration, the original `SKILL.md` is copied to `.claude/tools/<slug>/SKILL.md` and the active copy at `.claude/skills/<slug>/SKILL.md` is left untouched — never deleted. If a design requirement changes and the code implementation no longer fits, run `/engine:revert <slug>` (via `/engine revert <slug>`) to switch the artifact back to LLM mode instantly, without losing the code.
 
-**Named fix patterns.** `/engine <fix>` recognizes eight distinct fix types beyond simple corrections: trigger narrowing, skill split, skill merge, schedule change, hook scope restriction, skill delete (with confirmation), and add-new-skill mid-session. Each pattern has specific rules around what to preserve (usage counts, frontmatter) and what to reset.
+**Named fix patterns.** `/engine <fix>` recognizes nine distinct fix types: correction, trigger narrowing, skill split, skill merge, schedule change, hook scope restriction, skill delete (with confirmation), add-new-skill mid-session, and revert-to-skill. Each pattern has specific rules around what to preserve (usage counts, frontmatter) and what to reset.
+
+**DESIGN.md stays in sync.** Every fix is written back to `DESIGN.md` so it remains the authoritative source of truth. The engine updates the relevant goal section in plain language — no internal jargon leaks into the design file.
+
+**Git tracks the whole workspace.** On initial generation the engine commits `DESIGN.md` + all artifacts as a baseline. Every subsequent `/engine <fix>`, migration, and revert is committed automatically, giving a full history of how the design and its artifacts evolved together.
 
 ---
 

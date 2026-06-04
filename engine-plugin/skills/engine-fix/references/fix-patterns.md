@@ -2,6 +2,10 @@
 
 Common `/engine <fix>` scenarios and how engine-fix handles them.
 
+**Every pattern ends with two mandatory steps** (not repeated in each section below):
+1. Update the relevant section of `DESIGN.md` to match the fix — it is the source of truth.
+2. Commit all changed files together: `git commit -m "engine fix: <description>"`
+
 ## Pattern 1 — Correction (most common)
 
 **User says**: `"the send-report skill should also CC the manager"`
@@ -14,6 +18,8 @@ Common `/engine <fix>` scenarios and how engine-fix handles them.
 
 **Do NOT**: Rewrite unrelated steps, change the description trigger, or reset usage_count.
 
+**DESIGN.md**: Edit the relevant sentence in the `## Daily report` (or equivalent) section to mention the CC requirement.
+
 ---
 
 ## Pattern 2 — Trigger fix
@@ -24,6 +30,8 @@ Common `/engine <fix>` scenarios and how engine-fix handles them.
 1. Open the frontmatter `description` field
 2. Replace/narrow the trigger phrases to match the user's intent
 3. Warn user: "Narrower trigger may mean Claude auto-invokes it less — is that intended?"
+
+**DESIGN.md**: Update the trigger description in the goal section to reflect the narrower condition.
 
 ---
 
@@ -38,6 +46,8 @@ Common `/engine <fix>` scenarios and how engine-fix handles them.
 4. Remove original skill file and registry entry
 5. Add two new registry entries
 
+**DESIGN.md**: Replace the single goal section for `fetch-and-normalize` with two new subsections — one for `fetch-raw-data`, one for `normalize-data`.
+
 ---
 
 ## Pattern 4 — Merge
@@ -50,6 +60,8 @@ Common `/engine <fix>` scenarios and how engine-fix handles them.
 3. Keep the lower of the two usage_counts (conservative)
 4. Remove both originals, create merged skill
 
+**DESIGN.md**: Collapse the two goal sections into one combined section under the merged skill's name.
+
 ---
 
 ## Pattern 5 — Schedule change
@@ -61,6 +73,8 @@ Common `/engine <fix>` scenarios and how engine-fix handles them.
 2. Check if this item is a `claude trigger` (schedule) rather than a monitor
 3. If it's in the skill body as a `claude trigger create --schedule ...` command, update the cron expression
 4. If it's a monitors.json entry with a polling command, explain the distinction and ask which they want
+
+**DESIGN.md**: Update the time mentioned in the goal section (e.g., "every morning at 8am" → "every morning at 9am").
 
 **Cron quick reference**:
 | Expression | Meaning |
@@ -90,6 +104,8 @@ fi
 # ... rest of hook logic
 ```
 
+**DESIGN.md**: Narrow the hook description in the design — e.g., "Intercept all Write calls" → "Intercept Write calls to `.env` files".
+
 ---
 
 ## Pattern 7 — Delete
@@ -102,6 +118,8 @@ fi
 3. Remove entry from `.engine/registry.json`
 4. Report: `"Deleted archive-logs. Registry updated."`
 
+**DESIGN.md**: Remove the `## Archive logs` (or equivalent) goal section entirely.
+
 ---
 
 ## Pattern 8 — Add new skill mid-session
@@ -113,6 +131,8 @@ fi
 2. If not: ask "Do you have a Slack MCP server configured? Without it, the skill can only instruct Claude to compose a message — it can't send automatically."
 3. Create `notify-slack/SKILL.md` following engine-run's artifact rules
 4. Add to registry
+
+**DESIGN.md**: Append a new goal section describing the Slack notifier goal in plain terms.
 
 ---
 
@@ -128,6 +148,8 @@ fi
 4. On yes: update registry to `status: "llm"`, remove `migrated_at`, reset `usage_count: 0`.
 5. Leave `.claude/tools/<slug>/` in place — the code is not deleted, just inactive.
 6. Advise user to update the skill body with `/engine <fix>` to reflect the new requirements before re-invoking.
+
+**DESIGN.md**: Add a note in the goal section: e.g., "*(reverted to LLM skill — code implementation at `.claude/tools/<slug>/` is inactive; requirements changed: <brief reason>)*"
 
 **Do NOT**: delete the code directory — the user may want to re-migrate later once the code is updated.
 

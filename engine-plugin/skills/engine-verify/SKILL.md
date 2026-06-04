@@ -49,7 +49,14 @@ Wait for the user's answer before proceeding.
 
 3. Delete the migration brief if it exists: `.engine/migration-<slug>.md`
 
-4. Print confirmation:
+4. Commit all changes:
+
+```bash
+git add .engine/registry.json .claude/tools/<slug>/SKILL.md
+git commit -m "engine: migrate <slug> to code"
+```
+
+5. Print confirmation:
 
 ```
 ENGINE VERIFY COMPLETE

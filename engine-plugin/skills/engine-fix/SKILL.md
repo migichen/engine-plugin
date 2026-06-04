@@ -66,6 +66,8 @@ This applies when an artifact has `status: "code"` and the user wants to switch 
 3. Ask: "Revert `<slug>` from code to LLM skill? The code at `.claude/tools/<slug>/` will be left in place but inactive. (yes / no)"
 4. On yes:
    - Update `.engine/registry.json`: set `"status": "llm"`, remove `"migrated_at"`, reset `"usage_count": 0`
+   - Update `DESIGN.md`: add a note in the goal section explaining the revert and reason
+   - Commit: `git add DESIGN.md .engine/registry.json && git commit -m "engine: revert <slug> to llm skill — <brief reason>"`
    - Print:
      ```
      REVERTED TO SKILL
@@ -95,7 +97,46 @@ After any structural change (split, rename, delete, add), update `.engine/regist
 
 Preserve existing `usage_count` values when renaming or correcting. Reset to 0 only on split (new artifacts start fresh).
 
-## Step 5 — Confirm the fix
+## Step 5 — Reflect the fix back into DESIGN.md
+
+`DESIGN.md` is the source of truth. Every fix must be written back to it so the design stays in sync with the generated artifacts.
+
+Read `DESIGN.md` (use the `design_file` field from `.engine/registry.json` if a non-default path was used).
+
+Find the section that describes the affected goal. Update it to match the fix:
+
+| Fix type | What to update in DESIGN.md |
+|---|---|
+| Correction | Edit the relevant sentence or bullet in the goal's section |
+| Split | Replace the single goal block with two new subsections, one per new slug |
+| Merge | Collapse the two goal sections into one combined section |
+| Rename | Update the section heading and any cross-references |
+| Delete | Remove the goal section entirely |
+| Add | Append a new goal section at the end of the relevant area |
+| Schedule change | Update the time/frequency mentioned in the goal text |
+| Hook scope | Narrow the description of what the hook watches |
+| Revert to skill | Add a note in the goal section: `(reverted to LLM skill — code at .claude/tools/<slug>/ is inactive)` |
+
+Keep the DESIGN.md prose style consistent with the surrounding text. Do not add engine-internal jargon (slugs, registry paths) to the design file — describe the goal in plain terms.
+
+## Step 6 — Commit all changes via git
+
+After updating both the artifact(s) and DESIGN.md, commit everything together so the workspace history is coherent:
+
+```bash
+git add DESIGN.md .claude/skills/<slug>/SKILL.md .engine/registry.json
+git commit -m "engine fix: <one-line description of what changed>"
+```
+
+For structural changes (split, merge, delete), include all affected files:
+```bash
+git add DESIGN.md .engine/registry.json .claude/skills/
+git commit -m "engine fix: <action> <slug(s)> — <one-line reason>"
+```
+
+If git is not initialized in the project, skip the commit and note it in the summary.
+
+## Step 7 — Confirm the fix
 
 Print a concise diff-style summary:
 
@@ -108,8 +149,10 @@ ENGINE FIX APPLIED
 
   Files modified
   ─────────────
+  ~ DESIGN.md                          (source of truth updated)
   ~ .claude/skills/<slug>/SKILL.md
   ~ .engine/registry.json
+  ✓ git commit: "engine fix: <message>"
 
   Run /engine:status to see current artifact state.
 ═══════════════════════════════════════════════

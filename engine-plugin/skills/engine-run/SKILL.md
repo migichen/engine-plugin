@@ -176,7 +176,25 @@ After all artifacts are created, update `.engine/registry.json`:
 
 Run `scripts/init-registry.sh` to create this file, or write it directly.
 
-## Phase 5 — Summary report
+## Phase 5 — Commit the initial workspace state
+
+After all artifacts and the registry are written, commit everything to git so future fixes can be tracked as diffs against the initial generation:
+
+```bash
+git add DESIGN.md .engine/ .claude/
+git commit -m "engine: initial generation from <design_file>"
+```
+
+If git is not initialized in the project directory, initialize it first:
+```bash
+git init
+git add DESIGN.md .engine/ .claude/
+git commit -m "engine: initial generation from <design_file>"
+```
+
+This establishes `DESIGN.md` + all artifacts as the baseline. Every subsequent `/engine <fix>` will commit its changes on top, giving a full history of design evolution.
+
+## Phase 6 — Summary report
 
 Print a summary table:
 
