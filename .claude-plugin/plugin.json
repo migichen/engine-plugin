@@ -1,0 +1,17 @@
+{
+  "name": "engine",
+  "description": "Reads DESIGN.md and generates Claude Code skills, crons, and tools to realize the design using LLM — no code generation. Tracks usage and promotes hot paths to real code.",
+  "version": "1.0.0",
+  "author": {
+    "name": "engine-plugin"
+  },
+  "skills": [
+    "engine-plugin/skills/engine-run",
+    "engine-plugin/skills/engine-fix",
+    "engine-plugin/skills/engine-status",
+    "engine-plugin/skills/engine-migrate",
+    "engine-plugin/skills/engine-verify",
+    "engine-plugin/skills/engine-usage-tracker"
+  ],
+  "hooks": "engine-plugin/hooks/hooks.json"
+}

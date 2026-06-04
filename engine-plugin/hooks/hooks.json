@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "timeout 5 bash engine-plugin/hooks/track-engine-usage.sh 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  }
+}
