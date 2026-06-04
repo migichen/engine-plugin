@@ -1,6 +1,6 @@
 ---
 name: engine-fix
-description: This skill should be used when the user types "/engine <fix instruction>", says "engine fix <something>", "fix the generated skill", "update the engine output", "engine redo", or provides a fix instruction after the engine has already run. Applies targeted corrections to engine-generated skills, monitors, or hooks without regenerating everything.
+description: This skill should be used when the user types "/engine <fix instruction>", says "engine fix <something>", "fix the generated skill", "update the engine output", "engine redo", "revert skill to LLM", or provides a fix instruction after the engine has already run. Applies targeted corrections to engine-generated skills, monitors, or hooks without regenerating everything. Also handles reverting a migrated skill back to LLM.
 version: 1.0.0
 disable-model-invocation: false
 ---
@@ -19,7 +19,7 @@ Read `$ARGUMENTS`. This is the user's plain-English fix instruction, e.g.:
 
 Identify:
 1. **Which artifact(s)** are affected (skill slug, monitor name, hook slug)
-2. **What kind of fix**: correction, split, merge, rename, delete, or add
+2. **What kind of fix**: correction, split, merge, rename, delete, add, or revert-to-skill
 3. **Whether the fix is clear** — if not, ask one clarifying question before proceeding
 
 ## Step 2 — Load the current artifact
@@ -56,6 +56,30 @@ Read `.claude/monitors/monitors.json`, find the entry by `name`, apply the chang
 - Edit `.claude/hooks/hooks.json` (update matcher, event type, or command)
 - Edit `.claude/hooks/<slug>.sh` if the script logic changes
 - Re-validate: hook script must exit 0 normally, be idempotent, use `jq` for JSON parsing
+
+### For a revert-to-skill (migrated artifact, design requirements changed)
+
+This applies when an artifact has `status: "code"` and the user wants to switch back to LLM orchestration.
+
+1. Confirm the artifact is `status: "code"` in `.engine/registry.json`. If not, tell the user and stop.
+2. Confirm the SKILL.md is still present at `.claude/skills/<slug>/SKILL.md`. It should be — it is never deleted on migration. If it is missing, check `.claude/tools/<slug>/SKILL.md` (the copy made at verify time) and restore it.
+3. Ask: "Revert `<slug>` from code to LLM skill? The code at `.claude/tools/<slug>/` will be left in place but inactive. (yes / no)"
+4. On yes:
+   - Update `.engine/registry.json`: set `"status": "llm"`, remove `"migrated_at"`, reset `"usage_count": 0`
+   - Print:
+     ```
+     REVERTED TO SKILL
+     ═══════════════════════════════════════════════
+       Skill  : <slug>
+       Status : llm (active)
+       Code   : .claude/tools/<slug>/  (kept, inactive)
+       Skill  : .claude/skills/<slug>/SKILL.md  (now active)
+
+       Edit the skill with /engine <fix> before re-invoking.
+       Run /engine:migrate <slug> again when ready to re-migrate.
+     ═══════════════════════════════════════════════
+     ```
+5. On no: do nothing, print "Revert cancelled."
 
 ### For a delete
 Confirm with the user: `"Are you sure you want to delete '<slug>'? This removes the skill file and registry entry."`

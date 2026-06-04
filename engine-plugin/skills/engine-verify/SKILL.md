@@ -1,15 +1,19 @@
 ---
 name: engine-verify
-description: This skill should be used when the user types "/engine:verify <slug>", "verify the migration", "confirm migration worked", "check if skill was migrated", or "mark migration complete". Verifies that a migrated skill's code implementation works correctly, then archives the original SKILL.md and marks the artifact as fully migrated.
+description: This skill should be used when the user types "/engine:verify <slug>", "verify the migration", "confirm migration worked", "check if skill was migrated", or "mark migration complete". Verifies that a migrated skill's code implementation works correctly, keeps the original SKILL.md alongside the code, and marks the artifact as fully migrated.
 version: 1.0.0
 disable-model-invocation: false
 ---
 
 # Engine Verify: Confirm and finalize a code migration
 
-A coding agent has implemented a code replacement for a skill. This skill confirms the implementation works, then retires the SKILL.md and updates the registry.
+A coding agent has implemented a code replacement for a skill. This skill confirms the implementation works, then marks the artifact as migrated.
 
-**This skill never archives the original skill without explicit user confirmation.**
+The original SKILL.md is **kept alongside the code** at `.claude/tools/<slug>/SKILL.md`. This means:
+- If the design requirement changes and the code no longer fits, the skill body is right there to restore.
+- The active SKILL.md at `.claude/skills/<slug>/SKILL.md` remains in place — it is never deleted.
+
+**This skill never changes status without explicit user confirmation.**
 
 ## Step 1 — Identify the candidate
 
@@ -39,10 +43,9 @@ Wait for the user's answer before proceeding.
    - Set `"status": "code"`
    - Record `"migrated_at": "<ISO timestamp>"`
 
-2. Archive the original skill:
-   - Create `.engine/archive/` if it does not exist
-   - Move `.claude/skills/<slug>/SKILL.md` to `.engine/archive/<slug>.SKILL.md`
-   - Remove the now-empty `.claude/skills/<slug>/` directory
+2. Copy the SKILL.md alongside the code:
+   - Copy `.claude/skills/<slug>/SKILL.md` to `.claude/tools/<slug>/SKILL.md`
+   - Do NOT delete or move the original at `.claude/skills/<slug>/SKILL.md` — it stays active in case a revert is needed later
 
 3. Delete the migration brief if it exists: `.engine/migration-<slug>.md`
 
@@ -53,10 +56,12 @@ ENGINE VERIFY COMPLETE
 ═══════════════════════════════════════════════
   Skill    : <slug>
   Status   : code ✓
-  Archived : .engine/archive/<slug>.SKILL.md
   Tool     : .claude/tools/<slug>/
+  Skill    : .claude/skills/<slug>/SKILL.md  (kept — revert with /engine:revert <slug>)
 
-  The LLM skill is retired. The code implementation is now active.
+  The code implementation is now active.
+  The original LLM skill is preserved alongside the code.
+  If requirements change, run /engine:revert <slug> to switch back.
 ═══════════════════════════════════════════════
 ```
 

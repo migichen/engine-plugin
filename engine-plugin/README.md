@@ -73,9 +73,12 @@ PostToolUse hook increments usage_count per skill call
 At 10 calls → migration notice
     ↓ /engine:migrate <slug>
 Coding agent writes real implementation
-    ↓ /engine:verify <slug>  (new dedicated skill)
-Skill SKILL.md archived to .engine/archive/
-Code takes over
+    ↓ /engine:verify <slug>
+SKILL.md copied to .claude/tools/<slug>/SKILL.md
+Original SKILL.md kept at .claude/skills/<slug>/SKILL.md
+Code takes over — skill stays live for revert
+    ↓ (if requirements change)
+/engine revert <slug> → status back to llm, code left in place
 ```
 
 ---
@@ -98,7 +101,7 @@ Code takes over
 
 **Migration brief.** Before a coding agent is launched, the engine writes a structured brief at `.engine/migration-<slug>.md` covering the goal, all steps, expected input/output, MCP dependencies, and a verification checklist. The coding agent works from this brief, not from the conversation.
 
-**Skill archive.** Retired skills are never deleted. When `/engine:verify` finalizes a migration, the original `SKILL.md` is moved to `.engine/archive/<slug>.SKILL.md`. You can inspect, restore, or diff against it at any time.
+**Skill preserved alongside code.** When `/engine:verify` finalizes a migration, the original `SKILL.md` is copied to `.claude/tools/<slug>/SKILL.md` and the active copy at `.claude/skills/<slug>/SKILL.md` is left untouched — never deleted. If a design requirement changes and the code implementation no longer fits, run `/engine:revert <slug>` (via `/engine revert <slug>`) to switch the artifact back to LLM mode instantly, without losing the code.
 
 **Named fix patterns.** `/engine <fix>` recognizes eight distinct fix types beyond simple corrections: trigger narrowing, skill split, skill merge, schedule change, hook scope restriction, skill delete (with confirmation), and add-new-skill mid-session. Each pattern has specific rules around what to preserve (usage counts, frontmatter) and what to reset.
 

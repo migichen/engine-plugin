@@ -45,7 +45,7 @@ ENGINE STATUS
 | `llm` + over threshold | `⚠ READY TO MIGRATE` | Usage count has exceeded threshold |
 | `proposed` | `◷ MIGRATION PROPOSED` | Migration proposed, waiting for user decision |
 | `migrating` | `⟳ MIGRATING` | Coding agent is writing the implementation |
-| `code` | `✓ MIGRATED` | Retired — real code implementation is active |
+| `code` | `✓ MIGRATED` | Code implementation is active; original SKILL.md kept alongside for revert |
 
 Highlight (`⚠`) any artifact where `usage_count >= threshold` and `status == "llm"`.
 Show `◷`, `⟳`, or `✓` indicators for `proposed`, `migrating`, and `code` statuses respectively.

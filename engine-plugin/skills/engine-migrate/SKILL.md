@@ -53,7 +53,8 @@ MIGRATION PROPOSAL: <slug>
   ─────────────────────────
   - <service>: <how it will be called in code>
   
-  The SKILL.md will be kept until the code is verified.
+  The SKILL.md stays active alongside the code after migration.
+  If requirements change, run /engine:revert <slug> to switch back.
   
   Proceed? (yes / no / later)
 ═══════════════════════════════════════════════
@@ -97,7 +98,7 @@ Create a migration brief at `.engine/migration-<slug>.md`:
 - [ ] The skill's trigger description updated to point to new tool
 ```
 
-Then instruct: "Launching coding agent to implement `.claude/tools/<slug>/`. When done, run `/engine:verify <slug>` to confirm and retire the skill. The verify step will archive the skill and delete this migration brief."
+Then instruct: "Launching coding agent to implement `.claude/tools/<slug>/`. When done, run `/engine:verify <slug>` to confirm the migration. The verify step will copy the SKILL.md alongside the code and delete this migration brief. The skill stays live for revert if needed."
 
 ## Step 5 — On user decline ("no" or "later")
 

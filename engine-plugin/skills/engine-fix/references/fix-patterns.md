@@ -116,6 +116,23 @@ fi
 
 ---
 
+## Pattern 9 — Revert to skill (requirements changed)
+
+**User says**: `"the post-pr-comment code doesn't handle our new monorepo layout, revert it to a skill"`
+
+**What to do**:
+1. Confirm `status == "code"` in registry. If not, tell user.
+2. Check `.claude/skills/<slug>/SKILL.md` exists (it always should — it is never deleted).
+   - If missing, restore from `.claude/tools/<slug>/SKILL.md` (the copy made at verify time).
+3. Confirm with user before changing status.
+4. On yes: update registry to `status: "llm"`, remove `migrated_at`, reset `usage_count: 0`.
+5. Leave `.claude/tools/<slug>/` in place — the code is not deleted, just inactive.
+6. Advise user to update the skill body with `/engine <fix>` to reflect the new requirements before re-invoking.
+
+**Do NOT**: delete the code directory — the user may want to re-migrate later once the code is updated.
+
+---
+
 ## When to refuse a fix
 
 - **Fix makes a skill too large** (> 1500 words body): Split instead, ask user which split to use
